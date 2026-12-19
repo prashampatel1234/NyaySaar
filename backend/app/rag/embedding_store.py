@@ -1,29 +1,34 @@
 #embedding store
 
-import os
 from typing import List
 from pinecone import Pinecone
 from sentence_transformers import SentenceTransformer
+from app.config.settings import settings
 from .chunking import Chunk
 
-#Load embedding model
+# Load embedding model lazily
 _model = None
+_index = None
 
 
 def get_model():
     global _model
 
     if _model is None:
-        print("Loading embedding model...")
-        _model = SentenceTransformer(
-            "intfloat/multilingual-e5-small"
-        )
+        print(f"Loading embedding model ({settings.HF_MODEL_NAME})...")
+        _model = SentenceTransformer(settings.HF_MODEL_NAME)
 
     return _model
 
+
 def get_index():
-    pc = Pinecone(api_key=os.getenv("PINECONE_API_KEY"))
-    return pc.Index(os.getenv("PINECONE_INDEX_NAME"))
+    global _index
+
+    if _index is None:
+        pc = Pinecone(api_key=settings.PINECONE_API_KEY)
+        _index = pc.Index(settings.PINECONE_INDEX_NAME)
+
+    return _index
 
 def embed_text(text: str, is_query: bool = False):
     model = get_model()
@@ -57,6 +62,6 @@ def upsert_chunks(chunks: List[Chunk]):
     index = get_index()
 
     for i in range(0, len(records), batch_size):
-        index.upsert(records[i:i + batch_size])
+        index.upsert(vectors=records[i:i + batch_size])
 
     print("Done storing embeddings!")

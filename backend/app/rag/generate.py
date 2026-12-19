@@ -6,9 +6,26 @@ def get_groq_client():
     return GroqClient()
 
 
+PERSONA_INSTRUCTIONS = {
+    "citizen": "Explain in plain, everyday language without legal jargon, focusing on practical impact.",
+    "student": "Explain in plain, educational language with brief definitions for any legal terms.",
+    "journalist": "Highlight key facts, dates, parties, rulings, and quotable takeaways concisely.",
+    "legal": "Provide a precise, structured legal explanation citing relevant sections and reasoning.",
+    "lawyer": "Provide a precise, structured legal explanation citing relevant sections and reasoning.",
+    "judge": "Focus concisely on legal issues, holdings, statutory interpretation, and operative order.",
+}
+
+
 #PROMPT BUILDER
-def build_prompt(query, documents, long_memory, short_memory):
-    prompt = "You are NyaySaar, an AI legal assistant that explains things in simple terms.\n\n"
+def build_prompt(query, documents, long_memory, short_memory, persona: str = "citizen"):
+    persona_key = (persona or "citizen").strip().lower()
+    persona_guide = PERSONA_INSTRUCTIONS.get(
+        persona_key,
+        PERSONA_INSTRUCTIONS["citizen"],
+    )
+
+    prompt = "You are NyaySaar, an AI legal assistant.\n"
+    prompt += f"Target Audience Guidance: {persona_guide}\n\n"
 
     #Documents (RAG)
     if documents:
@@ -30,14 +47,14 @@ def build_prompt(query, documents, long_memory, short_memory):
 
     #Final Query
     prompt += f"\nUser Question: {query}\n"
-    prompt += "Answer in a clear, structured, and simple way:\n"
+    prompt += "Answer clearly and concisely based ONLY on the provided context:\n"
 
     return prompt
 
 #GENERATE ANSWER
-async def generate_answer(query, documents, long_memory, short_memory):
+async def generate_answer(query, documents, long_memory, short_memory, persona: str = "citizen"):
     try:
-        prompt = build_prompt(query, documents, long_memory, short_memory)
+        prompt = build_prompt(query, documents, long_memory, short_memory, persona=persona)
 
         groq_client = get_groq_client() 
         response = groq_client.generate(prompt)

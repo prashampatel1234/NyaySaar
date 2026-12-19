@@ -4,8 +4,6 @@ from app.auth.auth_guard import get_current_user
 from app.config.database import get_database_session
 from app.models.user import User
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
-
-from fastapi import APIRouter, UploadFile, File, HTTPException
 import os
 import uuid
 
@@ -26,9 +24,9 @@ async def upload(
     current_user: User = Depends(get_current_user),
 ):
     print(current_user.email)
-    
-    #Validate file
-    if not file.filename.endswith(".pdf"):
+
+    # Validate file
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files allowed")
 
     #Unique document ID

@@ -1,11 +1,10 @@
 # rag_answers
 
-from app.services.groq_client import GroqClient
 from app.rag.generate import generate_answer
 from app.rag.text_extraction import extract_text_from_pdf
 from app.rag.chunking import chunk_document_by_page
-from app.rag.embedding_store import embed_texts, upsert_chunks
-from app.rag.retrieval import retrieve_documents    
+from app.rag.embedding_store import upsert_chunks
+from app.rag.retrieval import retrieve_documents
 
 from app.rag.memory_store import (
     store_memory,
@@ -13,10 +12,6 @@ from app.rag.memory_store import (
 )
 
 from collections import defaultdict
-
-
-#Initialize LLM
-groq = GroqClient()
 
 
 #Short-term memory (in-memory)
@@ -48,10 +43,13 @@ def ingest_pdf(file_path: str, doc_id: str):
 
 
 # ASK
-async def ask(query: str, session_id: str, doc_id: str):
+async def ask(query: str, session_id: str, doc_id: str, persona: str = "citizen"):
 
     # 1. Retrieve documents
     doc_ctx = retrieve_documents(query, doc_id)
+
+    if not doc_ctx:
+        return "No relevant context found in document."
 
     # 2. Retrieve long-term memory
     mem_ctx = retrieve_memory(query, session_id)
@@ -64,7 +62,8 @@ async def ask(query: str, session_id: str, doc_id: str):
         query=query,
         documents=doc_ctx,
         long_memory=mem_ctx,
-        short_memory=short_mem
+        short_memory=short_mem,
+        persona=persona,
     )
 
     # 5. Store memory

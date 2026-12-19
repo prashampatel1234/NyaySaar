@@ -18,7 +18,7 @@ export default function Sidebar({ persona, setPersona }) {
   const navigate = useNavigate();
   const handleLogout = () => {
     logoutUser();
-    navigate("/Home");
+    navigate("/");
   };
 
   return (
@@ -78,9 +78,9 @@ export default function Sidebar({ persona, setPersona }) {
         </p>
 
         <button
-          onClick={() => setPersona("student")}
+          onClick={() => setPersona("citizen")}
           className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-2 transition ${
-            persona === "student"
+            persona === "citizen"
               ? "bg-blue-600 text-white"
               : "bg-slate-100 hover:bg-slate-200"
           }`}
@@ -90,9 +90,9 @@ export default function Sidebar({ persona, setPersona }) {
         </button>
 
         <button
-          onClick={() => setPersona("lawyer")}
+          onClick={() => setPersona("journalist")}
           className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-2 transition ${
-            persona === "lawyer"
+            persona === "journalist"
               ? "bg-blue-600 text-white"
               : "bg-slate-100 hover:bg-slate-200"
           }`}
@@ -102,9 +102,9 @@ export default function Sidebar({ persona, setPersona }) {
         </button>
 
         <button
-          onClick={() => setPersona("judge")}
+          onClick={() => setPersona("legal")}
           className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${
-            persona === "judge"
+            persona === "legal"
               ? "bg-blue-600 text-white"
               : "bg-slate-100 hover:bg-slate-200"
           }`}
@@ -129,7 +129,7 @@ export default function Sidebar({ persona, setPersona }) {
         </div>
 
         <button
-          onClick={logoutUser}
+          onClick={handleLogout}
           className="mt-6 w-full flex items-center justify-center gap-2 border border-red-200 text-red-600 rounded-xl py-2 hover:bg-red-50 transition"
         >
           <LogOut size={18} />

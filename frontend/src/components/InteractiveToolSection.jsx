@@ -11,7 +11,8 @@ import {
   ArrowRight,
   RotateCcw,
 } from "lucide-react";
-import axios from "axios";
+import { uploadDocument } from "@/api/upload";
+import { generateSummary } from "@/api/summary";
 
 const STAGES = {
   IDLE: "idle",
@@ -185,36 +186,24 @@ export default function InteractiveToolSection() {
 
       setStage(STAGES.UPLOADING);
 
-      const formData = new FormData();
-      formData.append("file", file);
+      const uploadData = await uploadDocument(file);
 
-      const uploadResponse = await axios.post(
-        "http://localhost:8000/api/upload",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
-
-      const docId = uploadResponse.data.doc_id;
+      const docId = uploadData.doc_id;
 
       setStage(STAGES.ANALYZING);
 
-      const summaryResponse = await axios.post(
-        "http://localhost:8000/api/summary",
-        {
-          doc_id: docId,
-        },
-      );
+      const summaryData = await generateSummary(docId);
 
-      setAnalysis(summaryResponse.data);
+      setAnalysis(summaryData);
 
       setStage(STAGES.COMPLETE);
     } catch (err) {
       console.error(err);
-      setError("Analysis failed");
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        setError("Please sign in to upload and analyze a document.");
+      } else {
+        setError("Analysis failed");
+      }
       setStage(STAGES.IDLE);
     }
   };

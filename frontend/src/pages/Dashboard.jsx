@@ -14,7 +14,7 @@ export default function Dashboard() {
   // STATE
   // =========================
 
-  const [persona, setPersona] = useState("student");
+  const [persona, setPersona] = useState("citizen");
 
   const [hasUploaded, setHasUploaded] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -35,22 +35,10 @@ export default function Dashboard() {
   // CHAT
   // =========================
 
+  // Clear orphaned messages whenever no document is loaded in this session
   const clearChat = () => {
     setMessages([]);
-    localStorage.removeItem("messages");
   };
-
-  useEffect(() => {
-    const saved = localStorage.getItem("messages");
-
-    if (saved) {
-      setMessages(JSON.parse(saved));
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("messages", JSON.stringify(messages));
-  }, [messages]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({
